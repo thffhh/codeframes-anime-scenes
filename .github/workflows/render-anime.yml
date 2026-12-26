@@ -4,17 +4,27 @@ on:
   workflow_dispatch:
     inputs:
       composition:
-        description: Scene to render
+        description: Original Code Frames scene to render
         required: true
         default: Hillside-move
         type: choice
         options:
           - Hillside-move
+          - Hillside-still
           - AnimeForest-move
+          - AnimeForest-still
+          - AnimeTreeSpecies-0
+          - AnimeTreeSpecies-1
           - WindScene-oak
           - WindScene-poplar
           - WindScene-pine
           - WindScene-trio
+          - WindScene-branch
+          - WindScene-jelly
+          - WindScene-layers
+          - WindScene-cloth
+          - WindScene-leafcloth
+          - WindScene-grass
           - WindScene-autumn
 
 permissions:
@@ -23,7 +33,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 180
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,22 +42,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      - name: Install dependencies
+      - name: Install project dependencies
         run: npm install
 
-      - name: Ensure Remotion browser
+      - name: Install Remotion browser
         run: npx remotion browser ensure
 
-      - name: Render Full HD scene
+      - name: Render a preview frame
         run: |
           mkdir -p out
-          npx remotion render src/index.ts "${{ inputs.composition }}" "out/${{ inputs.composition }}.mp4" --codec=h264 --crf=18 --concurrency=2
+          npx remotion still src/index.ts "${{ inputs.composition }}" "out/${{ inputs.composition }}-preview.png" --frame=0
 
-      - name: Upload rendered MP4
+      - name: Render Full HD MP4
+        if: inputs.composition != 'Hillside-still' && inputs.composition != 'AnimeForest-still' && inputs.composition != 'AnimeTreeSpecies-0' && inputs.composition != 'AnimeTreeSpecies-1'
+        run: |
+          npx remotion render src/index.ts "${{ inputs.composition }}" "out/${{ inputs.composition }}.mp4" --codec=h264 --crf=15 --concurrency=2
+
+      - name: Upload preview and video
         uses: actions/upload-artifact@v4
         with:
-          name: anime-scene-${{ inputs.composition }}
-          path: out/*.mp4
+          name: codeframes-${{ inputs.composition }}-render
+          path: out/*
           if-no-files-found: error
           retention-days: 7
