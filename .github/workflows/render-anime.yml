@@ -23,10 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Install Remotion browser
-        run: npx remotion browser ensure
-
-      - name: Verify the original Full HD composition
+      - name: Verify the original composition (Remotion downloads its browser when needed)
         run: |
           npx remotion compositions src/index.ts
           mkdir -p out
