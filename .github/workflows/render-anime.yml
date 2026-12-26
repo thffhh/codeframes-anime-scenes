@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: hillside-render-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -20,24 +24,37 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Verify the original composition (Remotion downloads its browser when needed)
+      - name: Show runtime versions
         run: |
-          npx remotion compositions src/index.ts
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install the compatible Remotion Chrome Headless Shell
+        run: npx remotion browser ensure
+
+      - name: Verify original compositions
+        run: |
+          npx remotion compositions src/index.ts --log=verbose
           mkdir -p out
 
       - name: Render visual quality checkpoints
         run: |
-          npx remotion still src/index.ts Hillside-move out/preview-start.png --frame=0 --log=error
-          npx remotion still src/index.ts Hillside-move out/preview-middle.png --frame=360 --log=error
-          npx remotion still src/index.ts Hillside-move out/preview-end.png --frame=719 --log=error
+          npx remotion still src/index.ts Hillside-move out/preview-start.png --frame=0 --log=verbose
+          npx remotion still src/index.ts Hillside-move out/preview-middle.png --frame=360 --log=verbose
+          npx remotion still src/index.ts Hillside-move out/preview-end.png --frame=719 --log=verbose
 
       - name: Render original 24-second Full HD anime scene
         run: |
           npx remotion render src/index.ts Hillside-move out/CodeFrames-Hillside-1080p.mp4 \
-            --codec=h264 --crf=15 --concurrency=1 --log=error
+            --codec=h264 --crf=15 --concurrency=1 --log=verbose
+
+      - name: Verify rendered MP4
+        run: |
+          test -s out/CodeFrames-Hillside-1080p.mp4
+          ls -lh out/
 
       - name: Upload MP4 and quality-check frames
         uses: actions/upload-artifact@v4
