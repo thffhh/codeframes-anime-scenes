@@ -1,0 +1,18 @@
+{
+  "name": "codeframes-anime-scenes-render",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Render Code Frames anime scenes with Remotion",
+  "scripts": {
+    "render": "remotion render src/index.ts"
+  },
+  "dependencies": {
+    "react": "19.0.0",
+    "remotion": "4.0.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.0",
+    "@types/react": "19.0.0",
+    "typescript": "5.7.3"
+  }
+}
