@@ -45,19 +45,19 @@ jobs:
 
       - name: Verify original compositions
         run: |
-          npx remotion compositions src/index.ts --log=verbose
+          npx remotion compositions src/index.ts --timeout=180000 --log=verbose
           mkdir -p out
 
       - name: Render visual quality checkpoints
         run: |
-          npx remotion still src/index.ts Hillside-move out/preview-start.png --frame=0 --log=verbose
-          npx remotion still src/index.ts Hillside-move out/preview-middle.png --frame=360 --log=verbose
-          npx remotion still src/index.ts Hillside-move out/preview-end.png --frame=719 --log=verbose
+          npx remotion still src/index.ts Hillside-move out/preview-start.png --frame=0 --timeout=180000 --log=verbose
+          npx remotion still src/index.ts Hillside-move out/preview-middle.png --frame=360 --timeout=180000 --log=verbose
+          npx remotion still src/index.ts Hillside-move out/preview-end.png --frame=719 --timeout=180000 --log=verbose
 
       - name: Render original 24-second Full HD anime scene
         run: |
           npx remotion render src/index.ts Hillside-move out/CodeFrames-Hillside-1080p.mp4 \
-            --codec=h264 --crf=15 --concurrency=1 --log=verbose
+            --codec=h264 --crf=15 --concurrency=1 --timeout=180000 --log=verbose
 
       - name: Verify rendered MP4
         run: |
