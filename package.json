@@ -1,18 +1,22 @@
 {
   "name": "codeframes-anime-scenes-render",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Render Code Frames anime scenes with Remotion",
+  "description": "Render the original Code Frames anime scenes with Remotion",
   "scripts": {
-    "render": "remotion render src/index.ts"
+    "studio": "remotion studio src/index.ts",
+    "render:hillside": "remotion render src/index.ts Hillside-move out/Hillside-move.mp4 --codec=h264 --crf=15 --concurrency=2",
+    "preview:hillside": "remotion still src/index.ts Hillside-still out/Hillside-preview.png"
   },
   "dependencies": {
     "react": "19.0.0",
+    "react-dom": "19.0.0",
     "remotion": "4.0.0"
   },
   "devDependencies": {
     "@remotion/cli": "4.0.0",
     "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
     "typescript": "5.7.3"
   }
 }
