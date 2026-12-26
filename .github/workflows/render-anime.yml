@@ -1,31 +1,7 @@
-name: Render Anime Scene
+name: Render cinematic anime hillside
 
 on:
   workflow_dispatch:
-    inputs:
-      composition:
-        description: Original Code Frames scene to render
-        required: true
-        default: Hillside-move
-        type: choice
-        options:
-          - Hillside-move
-          - Hillside-still
-          - AnimeForest-move
-          - AnimeForest-still
-          - AnimeTreeSpecies-0
-          - AnimeTreeSpecies-1
-          - WindScene-oak
-          - WindScene-poplar
-          - WindScene-pine
-          - WindScene-trio
-          - WindScene-branch
-          - WindScene-jelly
-          - WindScene-layers
-          - WindScene-cloth
-          - WindScene-leafcloth
-          - WindScene-grass
-          - WindScene-autumn
 
 permissions:
   contents: read
@@ -35,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - name: Check out repository
+      - name: Check out original scene engine
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -43,26 +19,32 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install project dependencies
+      - name: Install dependencies
         run: npm install
 
       - name: Install Remotion browser
         run: npx remotion browser ensure
 
-      - name: Render a preview frame
+      - name: Verify the original Full HD composition
         run: |
+          npx remotion compositions src/index.ts
           mkdir -p out
-          npx remotion still src/index.ts "${{ inputs.composition }}" "out/${{ inputs.composition }}-preview.png" --frame=0
 
-      - name: Render Full HD MP4
-        if: inputs.composition != 'Hillside-still' && inputs.composition != 'AnimeForest-still' && inputs.composition != 'AnimeTreeSpecies-0' && inputs.composition != 'AnimeTreeSpecies-1'
+      - name: Render visual quality checkpoints
         run: |
-          npx remotion render src/index.ts "${{ inputs.composition }}" "out/${{ inputs.composition }}.mp4" --codec=h264 --crf=15 --concurrency=2
+          npx remotion still src/index.ts Hillside-move out/preview-start.png --frame=0 --log=error
+          npx remotion still src/index.ts Hillside-move out/preview-middle.png --frame=360 --log=error
+          npx remotion still src/index.ts Hillside-move out/preview-end.png --frame=719 --log=error
 
-      - name: Upload preview and video
+      - name: Render original 24-second Full HD anime scene
+        run: |
+          npx remotion render src/index.ts Hillside-move out/CodeFrames-Hillside-1080p.mp4 \
+            --codec=h264 --crf=15 --concurrency=2 --log=error
+
+      - name: Upload MP4 and quality-check frames
         uses: actions/upload-artifact@v4
         with:
-          name: codeframes-${{ inputs.composition }}-render
+          name: CodeFrames-Hillside-FullHD
           path: out/*
           if-no-files-found: error
           retention-days: 7
