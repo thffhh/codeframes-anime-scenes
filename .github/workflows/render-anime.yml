@@ -37,7 +37,7 @@ jobs:
       - name: Render original 24-second Full HD anime scene
         run: |
           npx remotion render src/index.ts Hillside-move out/CodeFrames-Hillside-1080p.mp4 \
-            --codec=h264 --crf=15 --concurrency=2 --log=error
+            --codec=h264 --crf=15 --concurrency=1 --log=error
 
       - name: Upload MP4 and quality-check frames
         uses: actions/upload-artifact@v4
